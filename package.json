@@ -1,0 +1,44 @@
+{
+  "name": "inboxly",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Inboxly AI: your Gmail & Outlook agent. Any language in, verified email out.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck && tsc --noEmit -p .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "pnpm --filter @inboxly/db migrate",
+    "eval:multilingual": "tsx evals/run-multilingual.ts",
+    "eval:redteam": "tsx evals/run-redteam.ts",
+    "eval": "pnpm eval:multilingual && pnpm eval:redteam",
+    "smoke": "tsx scripts/smoke.ts",
+    "sim:telegram": "tsx scripts/telegram-sim.ts"
+  },
+  "devDependencies": {
+    "@inboxly/core": "workspace:*",
+    "@inboxly/db": "workspace:*",
+    "@inboxly/llm": "workspace:*",
+    "@inboxly/providers": "workspace:*",
+    "@inboxly/shared": "workspace:*",
+    "@types/node": "22.20.5",
+    "bullmq": "^6.7.0",
+    "ioredis": "^5.8.0",
+    "tsx": "^4.23.0",
+    "turbo": "^2.11.0",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.0"
+  },
+  "type": "module",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "msgpackr-extract"
+    ]
+  }
+}

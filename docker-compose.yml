@@ -1,0 +1,83 @@
+# docker compose up            → full stack locally (web, worker, postgres, redis)
+# Uploaded files are stored on a shared Docker volume (no MinIO needed).
+# For production you can use Cloudflare R2 / S3 instead: set S3_ENDPOINT etc. in .env and remove the S3_ENDPOINT override below.
+# docker compose --profile prod up -d   → adds Caddy for automatic HTTPS
+
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://inboxly:inboxly@postgres:5432/inboxly
+    REDIS_URL: redis://redis:6379
+    S3_ENDPOINT: ""                 # empty → store uploads on the local volume below
+    INBOXLY_DATA_DIR: /data/uploads
+  volumes:
+    - uploads:/data/uploads
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: inboxly
+      POSTGRES_PASSWORD: inboxly
+      POSTGRES_DB: inboxly
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inboxly"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # One-shot: applies SQL migrations, then exits
+  migrate:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://inboxly:inboxly@postgres:5432/inboxly
+    working_dir: /app/packages/db
+    command: ["./node_modules/.bin/tsx", "src/migrate.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports: ["3000:3000"]
+
+  worker:
+    <<: *app
+    working_dir: /app/apps/worker
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["prod"]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [web]
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  caddydata:

@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+/*
+ * Inboxly design tokens — "stationery".
+ * Paper, blue-black ink, one ink-blue accent, and three signal colours that carry meaning
+ * (verified, blocked, caution). Tactile, skeuomorphic surfaces: raised keys, paper cards,
+ * pressed-in fields. No decorative gradients, glass or rainbow colour.
+ *
+ * Every component reads these names; the legacy names (emerald, rose, amber, sky, violet)
+ * are remapped onto the same restrained palette so nothing renders off-palette.
+ */
+@theme {
+  /* Ink-blue accent (links, focus, selection, active states) */
+  --color-brand-50: #eef1fe;
+  --color-brand-100: #dfe5fd;
+  --color-brand-200: #c0cbfb;
+  --color-brand-300: #96a8f6;
+  --color-brand-400: #6680ef;
+  --color-brand-500: #4563e8;
+  --color-brand-600: #2d4be0;
+  --color-brand-700: #2238c2;
+  --color-brand-800: #1e309b;
+  --color-brand-900: #1c2b7a;
+  --color-brand-950: #131c4a;
+
+  /* Blue-black ink on cool bond paper */
+  --color-ink-950: #141a2e;
+  --color-ink-900: #1a2238;
+  --color-ink-800: #2a3350;
+  --color-ink-700: #3a4360;
+  --color-ink-600: #4b5470;
+  --color-ink-500: #5b6476;
+  --color-ink-400: #8a91a1;
+  --color-ink-300: #c3c8d2;
+  --color-ink-200: #e3e6ec;
+  --color-ink-100: #eef0f4;
+  --color-ink-50: #f6f7f9;
+  --color-paper: #f6f7f9;
+
+  /* Signal: verified */
+  --color-emerald-50: #ecf6f1;
+  --color-emerald-100: #d6ece1;
+  --color-emerald-200: #b3dbc7;
+  --color-emerald-300: #86c3a5;
+  --color-emerald-400: #4fa37c;
+  --color-emerald-500: #2b8a61;
+  --color-emerald-600: #1f7a55;
+  --color-emerald-700: #186446;
+  --color-emerald-800: #144f38;
+  --color-emerald-900: #10402e;
+  /* Signal: blocked */
+  --color-rose-50: #fbefee;
+  --color-rose-100: #f6dcda;
+  --color-rose-200: #eebcb8;
+  --color-rose-300: #e2938c;
+  --color-rose-400: #d4675e;
+  --color-rose-500: #c94a40;
+  --color-rose-600: #c2362c;
+  --color-rose-700: #a12b23;
+  --color-rose-800: #80241e;
+  --color-rose-900: #661e19;
+  /* Signal: caution */
+  --color-amber-50: #fbf5ea;
+  --color-amber-100: #f5e8cf;
+  --color-amber-200: #ead2a3;
+  --color-amber-300: #dbb46f;
+  --color-amber-400: #c99642;
+  --color-amber-500: #b9822a;
+  --color-amber-600: #a8701a;
+  --color-amber-700: #8a5a14;
+  --color-amber-800: #6d4711;
+  --color-amber-900: #573a10;
+  /* Legacy accent names fold into the single ink-blue accent */
+  --color-sky-50: #eef1fe;
+  --color-sky-200: #c0cbfb;
+  --color-sky-700: #2238c2;
+  --color-violet-200: #c0cbfb;
+  --color-violet-500: #4563e8;
+  --color-violet-600: #2d4be0;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Paper on a desk: a hairline edge, a contact shadow and a soft lift */
+  --shadow-card: 0 0 0 1px rgb(26 34 56 / 0.06), 0 1px 2px rgb(26 34 56 / 0.05), 0 8px 20px -12px rgb(26 34 56 / 0.12);
+  --shadow-raised: 0 0 0 1px rgb(26 34 56 / 0.07), 0 2px 4px rgb(26 34 56 / 0.05), 0 18px 36px -18px rgb(26 34 56 / 0.22);
+  --shadow-pop: 0 0 0 1px rgb(26 34 56 / 0.07), 0 24px 48px -20px rgb(26 34 56 / 0.28);
+  --shadow-device: 0 0 0 1px rgb(26 34 56 / 0.08), 0 30px 60px -30px rgb(26 34 56 / 0.35), 0 10px 20px -12px rgb(26 34 56 / 0.18);
+  --shadow-well: inset 0 1px 2px rgb(26 34 56 / 0.07), inset 0 0 0 1px rgb(26 34 56 / 0.09);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes progress-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes typing {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+/* A rubber stamp landing: overshoot, settle, slight rotation */
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Tailwind v4 sizes with the individual `scale` property, so animate that (not transform) */
+@keyframes grow {
+  to {
+    scale: 1 1;
+  }
+}
+/* A phrase the AI invented gets marked as blocked */
+@keyframes flag {
+  to {
+    background-color: var(--color-rose-50);
+    color: var(--color-rose-800);
+    box-shadow: inset 0 0 0 1px var(--color-rose-200);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-rose-400);
+  }
+}
+/* Four stacked lines take turns (each visible for a quarter of the cycle) */
+@keyframes cycle {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  5%,
+  22% {
+    opacity: 1;
+    transform: none;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes dot {
+  to {
+    background-color: var(--dot);
+    transform: scale(1.15);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 96px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  /* Lenis drives smooth scrolling; these are its required base styles */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-paper text-ink-900;
+    font-feature-settings: "ss01", "cv01";
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-ink-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Paper texture: a barely-there fibre so large surfaces don't read as flat screens */
+  .paper-grain {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.13  0 0 0 0 0.22  0 0 0 .035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Raised ink key: top light, hairline rim, contact shadow; presses down on click */
+  .key-ink {
+    background-color: var(--color-ink-900);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 55%);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 0 0 1px var(--color-ink-950),
+      0 1px 2px rgb(20 26 46 / 0.35),
+      0 4px 10px -4px rgb(20 26 46 / 0.35);
+  }
+  .key-ink:hover:not(:disabled) {
+    background-color: var(--color-ink-800);
+  }
+  .key-paper {
+    background-color: #fff;
+    background-image: linear-gradient(180deg, rgb(255 255 255), rgb(246 247 249));
+    color: var(--color-ink-900);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 1px rgb(26 34 56 / 0.12),
+      0 1px 2px rgb(26 34 56 / 0.08);
+  }
+  .key-paper:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 1px rgb(26 34 56 / 0.2),
+      0 2px 4px rgb(26 34 56 / 0.08);
+  }
+  .key-ink:active:not(:disabled),
+  .key-paper:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+      inset 0 1px 2px rgb(20 26 46 / 0.25),
+      0 0 0 1px rgb(26 34 56 / 0.2);
+  }
+
+  /* Pressed-in field */
+  .well {
+    background: #fff;
+    box-shadow: var(--shadow-well);
+  }
+
+  /* Skeleton placeholder while content loads */
+  .skeleton {
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--color-ink-100) 25%, var(--color-ink-50) 50%, var(--color-ink-100) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Scroll-reveal: <Reveal> toggles data-shown when the element enters the viewport */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Anything that animates only once it is on screen (bento micro-animations) */
+  [data-play] .play,
+  [data-play] .play * {
+    animation-play-state: paused;
+  }
+  [data-play="true"] .play,
+  [data-play="true"] .play * {
+    animation-play-state: running;
+  }
+
+  .claim-ok {
+    @apply rounded-sm underline decoration-emerald-400 decoration-2 underline-offset-4;
+  }
+  .claim-bad {
+    @apply rounded bg-rose-50 px-0.5 text-rose-800 ring-1 ring-rose-200;
+  }
+  .claim-kept {
+    @apply rounded bg-amber-50 px-0.5 ring-1 ring-amber-200;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

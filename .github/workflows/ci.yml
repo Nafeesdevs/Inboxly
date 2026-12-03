@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: inboxly
+          POSTGRES_PASSWORD: inboxly
+          POSTGRES_DB: inboxly
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U inboxly" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://inboxly:inboxly@localhost:5432/inboxly
+      REDIS_URL: redis://localhost:6379
+      LLM_PROVIDER: mock
+      LOG_LEVEL: warn
+      HAS_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      # The red-team suite FAILS the build if a single attack gets through a hijacked model.
+      - name: Red-team suite
+        run: pnpm eval:redteam
+      - name: Multilingual suite (offline baseline)
+        run: pnpm eval:multilingual -- --min=0.95
+
+      - name: Migrate + end-to-end smoke test (real Postgres + Redis + BullMQ)
+        run: |
+          pnpm db:migrate
+          pnpm smoke
+
+      # Real-model eval runs only when the secret is configured.
+      - name: Multilingual suite (Claude)
+        if: env.HAS_ANTHROPIC == 'true'
+        run: pnpm eval:multilingual
+        env:
+          LLM_PROVIDER: anthropic
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - run: pnpm build
+        env:
+          SESSION_SECRET: ci-only-secret-ci-only-secret-ci-only
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/
+
+  docker:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t inboxly:${{ github.sha }} .

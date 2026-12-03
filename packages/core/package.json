@@ -1,0 +1,29 @@
+{
+  "name": "@inboxly/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pure": "./src/pure.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1169.0",
+    "@inboxly/db": "workspace:*",
+    "@inboxly/llm": "workspace:*",
+    "@inboxly/providers": "workspace:*",
+    "@inboxly/shared": "workspace:*",
+    "bullmq": "^6.7.0",
+    "diff": "^9.0.0",
+    "exceljs": "^4.4.0",
+    "ioredis": "^5.8.0",
+    "mammoth": "^1.13.0",
+    "unpdf": "^2.2.1",
+    "zod": "^4.3.0"
+  }
+}
