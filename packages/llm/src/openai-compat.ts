@@ -43,17 +43,23 @@ export class HttpError extends Error {
 export function fetchChatCall(baseUrl: string, apiKey: string): ChatCall {
   const url = `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
   return async (req) => {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: req.model,
-        messages: req.messages,
-        response_format: { type: "json_object" },
-        max_tokens: req.maxTokens,
-        temperature: 0.3,
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: req.model,
+          messages: req.messages,
+          response_format: { type: "json_object" },
+          max_tokens: req.maxTokens,
+          temperature: 0.3,
+        }),
+      });
+    } catch (err) {
+      // Network failure (DNS, reset, offline): treat like a temporary outage.
+      throw new HttpError(503, `Could not reach the AI service (${(err as Error).message})`);
+    }
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       const retry = Number(res.headers.get("retry-after"));

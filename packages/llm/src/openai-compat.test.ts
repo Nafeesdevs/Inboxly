@@ -95,7 +95,7 @@ describe("ChainTasks (fallback between providers)", () => {
     expect(chain.name).toBe("busy+mock");
   });
 
-  it("does not hide real errors behind the fallback", async () => {
+  it("moves on when a provider fails in any way, and reports it kindly if all fail", async () => {
     class Broken extends MockTasks {
       override readonly name = "broken";
       override async detectLanguage(): Promise<never> {
@@ -103,7 +103,9 @@ describe("ChainTasks (fallback between providers)", () => {
       }
     }
     const chain = new ChainTasks([new Broken(), new MockTasks()]);
-    await expect(chain.detectLanguage("x")).rejects.toThrow("schema bug");
+    await expect(chain.detectLanguage("hello there")).resolves.toBeDefined();
+    const allBroken = new ChainTasks([new Broken(), new Broken()]);
+    await expect(allBroken.detectLanguage("x")).rejects.toThrow(LlmUnavailableError);
   });
 
   it("reports the last provider's message when all are unavailable", async () => {

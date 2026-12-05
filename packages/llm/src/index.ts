@@ -1,4 +1,4 @@
-import { env } from "@inboxly/shared";
+import { env, logger } from "@inboxly/shared";
 import { AnthropicTasks } from "./anthropic";
 import { ChainTasks } from "./chain";
 import { GeminiTasks } from "./gemini";
@@ -51,7 +51,21 @@ function makeProvider(name: string): LlmTasks {
  */
 export function getLlm(): LlmTasks {
   if (!instance) {
-    const providers = env().LLM_PROVIDER.map(makeProvider);
+    const providers: LlmTasks[] = [];
+    for (const name of env().LLM_PROVIDER) {
+      try {
+        providers.push(makeProvider(name));
+      } catch (err) {
+        // A missing key shouldn't take the whole app down: skip that provider and say why.
+        logger.error({ provider: name, msg: (err as Error).message }, "llm: provider not configured, skipping it");
+      }
+    }
+    // The demo must always answer: the offline drafter is the last resort there.
+    if (env().DEMO_MODE && !providers.some((p) => p.name === "mock")) providers.push(new MockTasks());
+    if (!providers.length) {
+      logger.error("llm: no AI provider is configured; using the offline drafter");
+      providers.push(new MockTasks());
+    }
     instance = providers.length === 1 ? providers[0]! : new ChainTasks(providers);
   }
   return instance;

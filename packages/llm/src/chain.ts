@@ -6,7 +6,8 @@ import type { LlmTasks } from "./types";
  * Tries providers in order (e.g. Groq, then Gemini). When one is busy, rate-limited or
  * times out (LlmUnavailableError), the next one answers instead, and the busy provider
  * is skipped for a short cool-down so later calls don't wait on it again.
- * Any other error (bad output, bug) is not retried elsewhere — it surfaces as-is.
+ * Any other provider error (network failure, unusable output) also moves on to the next
+ * provider. If every provider fails, the caller gets a friendly LlmUnavailableError.
  */
 export class ChainTasks implements LlmTasks {
   readonly name: string;
@@ -29,13 +30,14 @@ export class ChainTasks implements LlmTasks {
       try {
         return await fn(p);
       } catch (err) {
-        if (!(err instanceof LlmUnavailableError)) throw err;
         lastErr = err;
-        this.coolUntil.set(p.name, this.now() + this.coolDownMs);
-        logger.warn({ task, provider: p.name, msg: err.message }, "llm: provider unavailable, trying next");
+        if (err instanceof LlmUnavailableError) this.coolUntil.set(p.name, this.now() + this.coolDownMs);
+        logger.warn({ task, provider: p.name, msg: (err as Error).message }, "llm: provider failed, trying next");
       }
     }
-    throw lastErr;
+    if (lastErr instanceof LlmUnavailableError) throw lastErr;
+    logger.error({ task, msg: (lastErr as Error | undefined)?.message }, "llm: every provider failed");
+    throw new LlmUnavailableError("The AI couldn't finish this one. Please try again in a moment.");
   }
 
   detectLanguage: LlmTasks["detectLanguage"] = (...a) => this.run("detectLanguage", (p) => p.detectLanguage(...a));
