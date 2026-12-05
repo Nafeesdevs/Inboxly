@@ -96,7 +96,8 @@ async function main() {
     const d = await draftRow(leaveDraftId);
     const a = await learnFromSentDraft({ userId: user.id, draftId: d.id, aiBody: d.aiBodyText!, finalBody: d.bodyText });
     assert.ok(a.editDistancePct > 0);
-    const ev = await db().select().from(editEvents).where(eq(editEvents.userId, user.id));
+    // (demo accounts also come with seeded sample history, so look at this draft only)
+    const ev = await db().select().from(editEvents).where(eq(editEvents.draftId, d.id));
     assert.equal(ev.length, 1);
   });
 

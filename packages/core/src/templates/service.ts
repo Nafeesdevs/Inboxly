@@ -118,6 +118,9 @@ export async function runDueTemplates(now = new Date()): Promise<number> {
       .where(and(eq(templates.id, t.id), eq(templates.nextRunAt, t.nextRunAt!)))
       .returning();
     if (!claimed.length) continue;
+    // Demo accounts show their schedule but never run it, so visitors don't use up the AI quota.
+    const [owner] = await db().select({ authProvider: users.authProvider }).from(users).where(eq(users.id, t.userId));
+    if (owner?.authProvider === "demo") continue;
     try {
       await runTemplate(t.userId, t.id, { scheduled: true, now });
       ran++;

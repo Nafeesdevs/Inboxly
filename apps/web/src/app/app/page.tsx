@@ -10,6 +10,17 @@ import { listDrafts } from "@/lib/views";
 
 export const metadata = { title: "Compose" };
 
+const DEMO_TOUR = [
+  { title: "Write in your language", body: "Tap an example below, or type Tanglish, Hindi, Tamil or Spanish.", href: "/app" },
+  { title: "Review a reply", body: "Every date and promise links to where it came from.", href: "/app/drafts?tab=review" },
+  { title: "See Fact-Lock at work", body: "“Project update” has a promise you never made. It's blocked.", href: "/app/drafts?tab=review" },
+  { title: "See the Send Firewall", body: "A file tried to add an outside address. It was stopped.", href: "/app/drafts?tab=cancelled" },
+  { title: "Summarize the inbox", body: "Get an overview and smart replies, in any language.", href: "/app/inbox" },
+  { title: "Templates and daily drafts", body: "A standup draft is scheduled for weekdays at 9:30.", href: "/app/templates" },
+  { title: "What it learned", body: "The edits you make per draft fall week after week.", href: "/app/insights" },
+  { title: "Connect Telegram", body: "Do all of this from a chat.", href: "/app/settings" },
+];
+
 export default async function ComposePage({ searchParams }: { searchParams: Promise<{ followup?: string }> }) {
   const user = await requireUser();
   const { followup } = await searchParams;
@@ -65,6 +76,25 @@ export default async function ComposePage({ searchParams }: { searchParams: Prom
       </div>
 
       <aside className="space-y-4">
+        {user.authProvider === "demo" && (
+          <Card className="p-5">
+            <p className="font-display text-[17px] font-semibold text-ink-950">Demo tour</p>
+            <p className="mt-1 text-[13px] text-ink-500">This sandbox has a month of sample history. Nothing is ever really sent.</p>
+            <ol className="mt-4 space-y-2.5 text-sm">
+              {DEMO_TOUR.map((step, i) => (
+                <li key={step.href + i}>
+                  <Link href={step.href} className="group flex gap-3">
+                    <span className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-ink-100 text-[11px] font-semibold text-ink-600 tabular-nums">{i + 1}</span>
+                    <span>
+                      <span className="font-medium text-ink-900 group-hover:text-brand-700">{step.title}</span>
+                      <span className="block text-[13px] text-ink-500">{step.body}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        )}
         <Card>
           <CardHeader title="Waiting on you" icon={<Inbox className="size-4" />} />
           <ul className="divide-y divide-ink-100">

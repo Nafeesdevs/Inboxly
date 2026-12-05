@@ -5,6 +5,7 @@ import type { ProviderId } from "@inboxly/shared";
 import { audit } from "../audit";
 import { upsertContact } from "../contacts/service";
 import { saveMailbox } from "../mailboxes";
+import { seedDemoHistory } from "./demo-seed";
 
 export async function upsertUserFromLogin(provider: ProviderId, profile: ProviderProfile): Promise<User> {
   const existing = await db()
@@ -68,7 +69,7 @@ export async function createDemoAccount(): Promise<User> {
     })
     .returning();
 
-  await saveMailbox({
+  const mailbox = await saveMailbox({
     userId: user!.id,
     provider: "demo",
     address: `you.${id}@acme-demo.com`,
@@ -84,5 +85,6 @@ export async function createDemoAccount(): Promise<User> {
       toneProfile: c.relationship === "friend" ? { formality: "casual", greeting: "Hey", signoff: "Cheers," } : c.relationship === "manager" ? { formality: "formal" } : null,
     });
   }
+  await seedDemoHistory(user!.id, mailbox.id);
   return user!;
 }
