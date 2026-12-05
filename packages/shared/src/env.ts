@@ -31,8 +31,8 @@ const EnvSchema = z.object({
   // Groq (free tier, very fast): console.groq.com/keys
   GROQ_API_KEY: z.string().optional(),
   GROQ_BASE_URL: z.string().default("https://api.groq.com/openai/v1"),
-  GROQ_FAST_MODEL: z.string().default("llama-3.1-8b-instant"),
-  GROQ_STRONG_MODEL: z.string().default("llama-3.3-70b-versatile"),
+  GROQ_FAST_MODEL: z.string().default("openai/gpt-oss-20b"),
+  GROQ_STRONG_MODEL: z.string().default("openai/gpt-oss-120b"),
   // Any other OpenAI-compatible API (Cerebras, OpenRouter, Together…), used with LLM_PROVIDER=openai_compat
   OPENAI_COMPAT_BASE_URL: z.string().optional(),
   OPENAI_COMPAT_API_KEY: z.string().optional(),

@@ -149,7 +149,7 @@ pnpm --filter @inboxly/worker dev         # in another terminal
 
 **Recommended free setup: `LLM_PROVIDER=groq,gemini`.** Providers are tried in order. If Groq is busy, rate-limited or slow, Gemini answers instead, and the busy provider is skipped for a minute. Every call has a time limit (20–25 s), so nothing hangs.
 
-- Groq defaults: `GROQ_FAST_MODEL=llama-3.1-8b-instant`, `GROQ_STRONG_MODEL=llama-3.3-70b-versatile`. Each model has its own free rate-limit pool, so when one is limited the other is tried. Fact-Lock's fact extraction always uses the larger model.
+- Groq defaults: `GROQ_FAST_MODEL=openai/gpt-oss-20b`, `GROQ_STRONG_MODEL=openai/gpt-oss-120b`. Each model has its own free rate-limit pool, so when one is limited the other is tried. Fact-Lock's fact extraction always uses the larger model.
 - Gemini defaults: `GEMINI_FAST_MODEL=gemini-3.5-flash-lite`, `GEMINI_STRONG_MODEL=gemini-3.8-flash`. If the strong model is overloaded, the fast one is used.
 - Model names change over time. If a provider says a model doesn't exist, Inboxly shows that message; update the name in `.env`.
 - Privacy: on Gemini's **free** tier Google may use prompts to improve its products. Fine for testing with your own mail, not for other people's.

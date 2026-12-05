@@ -51,6 +51,10 @@ services:
       # Fixed settings
       - key: LLM_PROVIDER
         value: groq,gemini
+      - key: GROQ_FAST_MODEL      # Groq retired the Llama 3.x models on 16 Aug 2026
+        value: openai/gpt-oss-20b
+      - key: GROQ_STRONG_MODEL
+        value: openai/gpt-oss-120b
       - key: DEMO_MODE
         value: "true"
       - key: INBOXLY_DATA_DIR     # uploads on local disk (auto-deleted after 24 h anyway)

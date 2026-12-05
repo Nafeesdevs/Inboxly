@@ -52,7 +52,8 @@ export function fetchChatCall(baseUrl: string, apiKey: string): ChatCall {
           model: req.model,
           messages: req.messages,
           response_format: { type: "json_object" },
-          max_tokens: req.maxTokens,
+          // Reasoning models (gpt-oss) think before answering: keep it brief and leave room for the JSON.
+          ...(/gpt-oss/.test(req.model) ? { reasoning_effort: "low", max_tokens: req.maxTokens + 1500 } : { max_tokens: req.maxTokens }),
           temperature: 0.3,
         }),
       });

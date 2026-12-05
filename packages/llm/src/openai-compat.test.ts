@@ -20,8 +20,8 @@ function groq(responses: Array<{ text?: string; finishReason?: string } | { stat
   const llm = new OpenAICompatTasks({
     name: "groq",
     label: "Groq",
-    fastModel: "llama-3.1-8b-instant",
-    strongModel: "llama-3.3-70b-versatile",
+    fastModel: "openai/gpt-oss-20b",
+    strongModel: "openai/gpt-oss-120b",
     call,
     sleep: async (ms) => void sleeps.push(ms),
     timeoutMs: 50,
@@ -33,7 +33,7 @@ describe("OpenAICompatTasks (Groq)", () => {
   it("sends JSON mode with the schema in the system prompt and validates the answer", async () => {
     const { llm, calls } = groq([{ text: JSON.stringify(OK) }]);
     await expect(llm.detectLanguage("justin ku leave mail anupu")).resolves.toEqual(OK);
-    expect(calls[0]!.model).toBe("llama-3.1-8b-instant");
+    expect(calls[0]!.model).toBe("openai/gpt-oss-20b");
     expect(calls[0]!.messages[0]!.role).toBe("system");
     expect(calls[0]!.messages[0]!.content).toMatch(/JSON schema/);
     expect(calls[0]!.messages[0]!.content).toContain('"confidence"');
@@ -51,13 +51,13 @@ describe("OpenAICompatTasks (Groq)", () => {
     await llm
       .extractClaims({ nowIso: "2026-11-25T10:00:00+05:30", timezone: "Asia/Kolkata", sources: [], subject: "s", body: "b" } as never)
       .catch(() => undefined);
-    expect(calls[0]!.model).toBe("llama-3.3-70b-versatile");
+    expect(calls[0]!.model).toBe("openai/gpt-oss-120b");
   });
 
   it("on a rate limit, retries once then switches to the other model's limit pool", async () => {
     const { llm, calls, sleeps } = groq([{ status: 429, retryAfter: 2 }, { status: 429 }, { text: JSON.stringify(OK) }]);
     await expect(llm.detectLanguage("x")).resolves.toEqual(OK);
-    expect(calls.map((c) => c.model)).toEqual(["llama-3.1-8b-instant", "llama-3.1-8b-instant", "llama-3.3-70b-versatile"]);
+    expect(calls.map((c) => c.model)).toEqual(["openai/gpt-oss-20b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]);
     expect(sleeps).toEqual([2000]);
   });
 
