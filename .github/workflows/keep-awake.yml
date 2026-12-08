@@ -1,0 +1,35 @@
+# Keeps the free Render service awake, so visitors never see Render's
+# "waking up" screen. Render puts a free service to sleep after 15 minutes
+# with no visitors; this visits the health check every few minutes.
+#
+# Free-plan maths: one service awake all month uses about 744 of Render's
+# 750 free instance hours, so keep only ONE free web service in this
+# Render workspace.
+#
+# GitHub can start scheduled runs a few minutes late, and turns schedules
+# off in a public repo after 60 days with no commits: re-enable it from the
+# Actions tab if that happens.
+
+name: Keep Render awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # every 10 minutes
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Visit the health check
+        env:
+          APP_URL: https://inboxly-ai.onrender.com
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$APP_URL/api/health" || true)
+            echo "Attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "The app didn't answer with 200; Render may be deploying."
