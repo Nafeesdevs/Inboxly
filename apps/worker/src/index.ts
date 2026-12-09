@@ -131,6 +131,26 @@ if (telegramConfigured() && telegramMode() === "webhook") {
   void registerTelegramWebhook().catch((err) => logger.error({ err: (err as Error).message }, "telegram webhook setup failed"));
 }
 
+// Free hosts like Render put the app to sleep after 15 minutes without visitors, and the
+// next visitor waits about a minute. On Render the worker visits the app's own public
+// address every 10 minutes, which counts as a visitor, so the app never falls asleep.
+// Set KEEP_AWAKE=false to turn this off.
+const keepAwakeUrl = process.env.RENDER_EXTERNAL_URL;
+let keepAwakeTimer: NodeJS.Timeout | undefined;
+if (keepAwakeUrl && process.env.KEEP_AWAKE !== "false") {
+  const ping = async () => {
+    try {
+      const res = await fetch(`${keepAwakeUrl.replace(/\/$/, "")}/api/health`, { signal: AbortSignal.timeout(30_000) });
+      logger.debug({ status: res.status }, "keep-awake: visited own health check");
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "keep-awake: visit failed");
+    }
+  };
+  keepAwakeTimer = setInterval(() => void ping(), 10 * 60_000);
+  void ping();
+  logger.info({ url: keepAwakeUrl }, "keep-awake: visiting own address every 10 minutes");
+}
+
 scheduleMaintenance()
   .then(() => logger.info({ queues: Object.values(QUEUES) }, "Inboxly worker started"))
   .catch((err) => {
@@ -141,6 +161,7 @@ scheduleMaintenance()
 async function shutdown(signal: string) {
   logger.info({ signal }, "worker shutting down");
   stopping = true;
+  if (keepAwakeTimer) clearInterval(keepAwakeTimer);
   await Promise.allSettled(workers.map((w) => w.close()));
   await Promise.allSettled(clients.map((c) => c.quit()));
   await closeQueues();
