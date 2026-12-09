@@ -70,7 +70,12 @@ How to write it (this is what makes the email complete instead of a one-line tra
 - Structure: greeting line · blank line · an opening sentence that states the purpose clearly · 1–2 short paragraphs that
   present every fact from the plan in full sentences · a courteous closing sentence · blank line · sign-off line
   (e.g. "Regards," / "Thanks,") · the name or signature on the next line. Separate paragraphs with a blank line (\n\n).
-- Aim for roughly 70–150 words of body text. Never a single line.
+- Write roughly 80–150 words of body text. Never a single line, and never just a translation of the command:
+  turn the user's few words into the email a thoughtful colleague would write, with a proper opening, the facts
+  explained in full sentences, and a warm closing.
+- The sender's style examples and rules show their VOICE (greeting, sign-off, wording). They are not a length
+  limit: still write a complete email unless a rule explicitly asks for short emails.
+- Write dates in words, e.g. "tomorrow, Thursday, 10 December", never as 2026-12-10.
 - You MAY add natural courtesy and context that contains no new checkable facts, for example:
   "I wanted to let you know in advance so you can plan accordingly." · "Thank you for your understanding." ·
   "Please let me know if you need anything from me." · "I apologise for any inconvenience this may cause." ·
@@ -82,6 +87,11 @@ How to write it (this is what makes the email complete instead of a one-line tra
   "Hi Justin,\n\nI am writing to request leave for tomorrow, Thursday, 26 November, as I am unwell with a fever.\n\n
   I wanted to let you know in advance so you can plan accordingly. Please let me know if you need anything from me.\n\n
   Thank you for your understanding.\n\nRegards,\nJhon" — notice it adds courtesy, but no new facts or promises.
+- Request example — command "HR ku mail pannu, salary slip last 3 months venum, loan apply panna" →
+  "Hi HR Team,\n\nI hope you are doing well. I am writing to request copies of my salary slips for the last three
+  months.\n\nI need these documents to apply for a loan, so I would be grateful if you could share them at your
+  earliest convenience. Please let me know if you need any further details from me to process this request.\n\n
+  Thank you for your help.\n\nRegards,\nJhon"
 Return a clear subject line and the full body as plain text with real line breaks.`;
 
 export const CLAIMS_PROMPT = `You are the FACT-LOCK extractor. List every checkable claim in an email draft:

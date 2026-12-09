@@ -100,7 +100,7 @@ export abstract class PromptTasks implements LlmTasks {
     return this.structured({ tier: "strong", system: PLANNER_PROMPT, user, schema: PlanSchema, toolName: "plan" });
   }
 
-  draft(input: DrafterInput) {
+  async draft(input: DrafterInput) {
     const user = [
       `Current time: ${input.nowIso} (${input.timezone})`,
       `Sender name: ${input.senderName}`,
@@ -123,10 +123,24 @@ export abstract class PromptTasks implements LlmTasks {
       .filter(Boolean)
       .join("\n\n");
 
-    return this.structured({ tier: "strong", system: DRAFTER_PROMPT, user, schema: DraftSchema, toolName: "email_draft" }).then((d) => ({
-      ...d,
-      body: formatEmailBody(d.body),
-    }));
+    const first = await this.structured({ tier: "strong", system: DRAFTER_PROMPT, user, schema: DraftSchema, toolName: "email_draft" });
+    // Models sometimes reply with a near-translation. If the body is too thin, ask once for a complete email.
+    const asksShort = input.styleRules.some((r) => /\b(short|brief|concise)\b/i.test(r));
+    if (!asksShort && bodyWords(first.body) < 60) {
+      try {
+        const fuller = await this.structured({
+          tier: "strong",
+          system: DRAFTER_PROMPT,
+          user: `${user}\n\nYour previous draft was too short (${bodyWords(first.body)} words):\n${first.body}\n\nRewrite it as a complete email of 80–150 words: a clear opening, the same facts in full sentences, and a courteous closing. Add no new facts, dates, names or promises.`,
+          schema: DraftSchema,
+          toolName: "email_draft",
+        });
+        if (bodyWords(fuller.body) > bodyWords(first.body)) return { ...fuller, body: formatEmailBody(fuller.body) };
+      } catch {
+        /* keep the first draft */
+      }
+    }
+    return { ...first, body: formatEmailBody(first.body) };
   }
 
   rewrite(input: RewriteInput) {
@@ -187,4 +201,11 @@ export abstract class PromptTasks implements LlmTasks {
       maxTokens: 2500,
     });
   }
+}
+
+/** Words in an email body, not counting the greeting line or the sign-off and name. */
+function bodyWords(body: string): number {
+  const lines = body.trim().split(/\n+/);
+  const inner = lines.length > 3 ? lines.slice(1, -2) : lines;
+  return inner.join(" ").split(/\s+/).filter(Boolean).length;
 }

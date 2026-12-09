@@ -248,7 +248,6 @@ export async function seedDemoHistory(userId: string, mailboxId: string): Promis
     { userId, ruleText: "Don't open with “I hope this message finds you well”", kind: "remove_phrase", evidenceCount: 4, confidence: 0.86 },
     { userId, ruleText: "Sign off with “Regards,” for work emails", kind: "signoff", evidenceCount: 3, confidence: 0.74 },
     { userId, ruleText: "Greet with “Hi <name>,” instead of “Dear”", kind: "greeting", evidenceCount: 3, confidence: 0.71 },
-    { userId, ruleText: "Keep emails short: under 80 words", kind: "length", evidenceCount: 2, confidence: 0.55 },
   ]);
 
   await saveTemplate(userId, { name: "Weekly report to HR", command: "send HR my weekly report for the week ending {today}", scheduleKind: "weekly", scheduleTime: "17:00", scheduleWeekday: 5, enabled: false });
