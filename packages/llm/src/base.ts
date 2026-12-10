@@ -88,6 +88,7 @@ export abstract class PromptTasks implements LlmTasks {
     const user = [
       `Current time: ${input.nowIso}`,
       `User timezone: ${input.timezone}`,
+      calendarFor(input.nowIso, input.timezone),
       `Default email output language: ${input.defaultOutputLanguage}`,
       `Detected command language: ${input.detectedLanguage.language} (${input.detectedLanguage.label})`,
       `Uploads (uploadIds you may reference in attachUploadIds):\n${uploads}`,
@@ -103,6 +104,7 @@ export abstract class PromptTasks implements LlmTasks {
   async draft(input: DrafterInput) {
     const user = [
       `Current time: ${input.nowIso} (${input.timezone})`,
+      calendarFor(input.nowIso, input.timezone),
       `Sender name: ${input.senderName}`,
       `Signature: ${input.signature ?? "(none)"}`,
       `Recipients: ${JSON.stringify(input.recipients)}`,
@@ -135,12 +137,12 @@ export abstract class PromptTasks implements LlmTasks {
           schema: DraftSchema,
           toolName: "email_draft",
         });
-        if (bodyWords(fuller.body) > bodyWords(first.body)) return { ...fuller, body: formatEmailBody(fuller.body) };
+        if (bodyWords(fuller.body) > bodyWords(first.body)) return { ...fuller, body: fixWeekdays(formatEmailBody(fuller.body), input.nowIso) };
       } catch {
         /* keep the first draft */
       }
     }
-    return { ...first, body: formatEmailBody(first.body) };
+    return { ...first, body: fixWeekdays(formatEmailBody(first.body), input.nowIso) };
   }
 
   rewrite(input: RewriteInput) {
@@ -150,7 +152,7 @@ export abstract class PromptTasks implements LlmTasks {
       user: `Tone: ${input.tone}\nLength: ${input.length}\nOutput language: ${input.outputLanguage}\nRecipient: ${input.recipientName ?? "(unknown)"}\nSender: ${input.senderName}\n\nSubject: ${input.subject}\nBody:\n${input.body}`,
       schema: RewriteSchema,
       toolName: "rewritten_email",
-    }).then((r) => ({ ...r, body: formatEmailBody(r.body) }));
+    }).then((r) => ({ ...r, body: fixWeekdays(formatEmailBody(r.body), new Date().toISOString()) }));
   }
 
   summarizeInbox(input: InboxSummaryInput) {
@@ -195,7 +197,7 @@ export abstract class PromptTasks implements LlmTasks {
     return this.structured({
       tier: "fast",
       system: CLAIMS_PROMPT,
-      user: `Current time: ${input.nowIso} (${input.timezone})\n\nSources:\n${sources}\n\nDraft subject: ${input.subject}\nDraft body:\n${input.body}`,
+      user: `Current time: ${input.nowIso} (${input.timezone})\n${calendarFor(input.nowIso, input.timezone)}\n\nSources:\n${sources}\n\nDraft subject: ${input.subject}\nDraft body:\n${input.body}`,
       schema: ClaimsSchema,
       toolName: "claims",
       maxTokens: 2500,
@@ -208,4 +210,49 @@ function bodyWords(body: string): number {
   const lines = body.trim().split(/\n+/);
   const inner = lines.length > 3 ? lines.slice(1, -2) : lines;
   return inner.join(" ").split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * A real calendar for the next three weeks. Models are unreliable at working out weekdays
+ * ("tomorrow, Friday, 10 December" when it is a Thursday), so they read them from here instead.
+ */
+export function calendarFor(nowIso: string, timezone: string): string {
+  const now = new Date(nowIso);
+  if (Number.isNaN(now.getTime())) return "";
+  let tz = timezone;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: tz });
+  } catch {
+    tz = "UTC";
+  }
+  const label = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+  const iso = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const lines: string[] = [];
+  for (let i = -1; i <= 21; i++) {
+    const d = new Date(now.getTime() + i * 86_400_000);
+    const tag = i === -1 ? " (yesterday)" : i === 0 ? " (today)" : i === 1 ? " (tomorrow)" : "";
+    lines.push(`${iso(d)} = ${label(d)}${tag}`);
+  }
+  return `Calendar (use these exact weekdays; never work them out yourself):\n${lines.join("\n")}`;
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * Corrects "Friday, 10 December" to "Thursday, 10 December" when the model pairs a date with the
+ * wrong weekday. Dates without a year are taken as the next occurrence from today.
+ */
+export function fixWeekdays(body: string, nowIso: string): string {
+  const now = new Date(nowIso);
+  if (Number.isNaN(now.getTime())) return body;
+  const re = new RegExp(`\\b(${WEEKDAYS.join("|")}),?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTHS.join("|")})(?:,?\\s+(\\d{4}))?`, "g");
+  return body.replace(re, (whole, day: string, dateNum: string, month: string, year?: string) => {
+    const m = MONTHS.indexOf(month);
+    let y = year ? Number(year) : now.getUTCFullYear();
+    let d = new Date(Date.UTC(y, m, Number(dateNum)));
+    if (!year && d.getTime() < now.getTime() - 45 * 86_400_000) d = new Date(Date.UTC(++y, m, Number(dateNum)));
+    const right = WEEKDAYS[d.getUTCDay()]!;
+    return right === day ? whole : whole.replace(day, right);
+  });
 }

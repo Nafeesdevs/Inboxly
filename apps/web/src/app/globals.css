@@ -209,7 +209,16 @@
 }
 
 @layer base {
+  /* Phones: long words, URLs or typed text must never push the page wider than the screen. */
+  body {
+    overflow-x: clip;
+    overflow-wrap: break-word;
+  }
+  :where(.grid) > * {
+    min-width: 0;
+  }
   html {
+    -webkit-text-size-adjust: 100%;
     scroll-padding-top: 96px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

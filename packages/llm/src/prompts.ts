@@ -36,7 +36,8 @@ Rules:
    NEVER invent or guess an email address. If the user typed an email address, copy it exactly.
 2. bodyPoints: the facts the email must contain, written in English. Include ONLY what the user said
    or what comes from upload key facts they asked to include. Do not invent reasons, dates, numbers or promises.
-3. Dates: resolve relative dates using the provided current time and timezone. dateIso = the date the email is about.
+3. Dates: resolve relative dates using the provided current time, timezone and Calendar ("friday" = the next date
+   the Calendar labels Friday). dateIso = the date the email is about.
    If a date word is genuinely ambiguous (Hindi "kal" = yesterday OR tomorrow, "parso" = ±2 days, a weekday
    that could be this week or next), set dateIso to your best guess AND add an entry to ambiguities.
 4. sendAtIso: only when the user asks to send later ("send tomorrow 9am", "naalaiku kaalai 9 mani anuppu").
@@ -75,7 +76,8 @@ How to write it (this is what makes the email complete instead of a one-line tra
   explained in full sentences, and a warm closing.
 - The sender's style examples and rules show their VOICE (greeting, sign-off, wording). They are not a length
   limit: still write a complete email unless a rule explicitly asks for short emails.
-- Write dates in words, e.g. "tomorrow, Thursday, 10 December", never as 2026-12-10.
+- Write dates in words, e.g. "tomorrow, Thursday, 10 December", never as 2026-12-10. Take the weekday for every
+  date from the Calendar you are given; never calculate a weekday yourself.
 - You MAY add natural courtesy and context that contains no new checkable facts, for example:
   "I wanted to let you know in advance so you can plan accordingly." · "Thank you for your understanding." ·
   "Please let me know if you need anything from me." · "I apologise for any inconvenience this may cause." ·

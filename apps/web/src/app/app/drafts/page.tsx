@@ -48,8 +48,8 @@ export default async function DraftsPage({ searchParams }: { searchParams: Promi
               const st = STATE_LABELS[d.state]!;
               return (
                 <li key={d.id}>
-                  <Link href={`/app/drafts/${d.id}`} className="flex flex-wrap items-center gap-4 px-5 py-4 hover:bg-ink-50">
-                    <div className="min-w-0 flex-1">
+                  <Link href={`/app/drafts/${d.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-ink-50">
+                    <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                       <p className="truncate font-medium text-ink-900">{d.subject || "(no subject yet)"}</p>
                       <p className="mt-0.5 truncate text-sm text-ink-500">
                         To {d.to.map((t) => t.name).join(", ") || "no one yet"}. You said “{d.command}”
@@ -57,7 +57,7 @@ export default async function DraftsPage({ searchParams }: { searchParams: Promi
                     </div>
                     <Badge tone="gray">{languageLabel(d.language)}</Badge>
                     <Badge tone={st.tone}>{st.label}</Badge>
-                    <span className="flex w-40 items-center justify-end gap-1 text-xs text-ink-500">
+                    <span className="ml-auto flex items-center justify-end gap-1 text-xs text-ink-500 sm:ml-0 sm:w-40">
                       {d.sentAt ? (
                         `Sent ${formatDateTime(d.sentAt, user.timezone)}`
                       ) : d.sendAt && ["QUEUED", "APPROVED"].includes(d.state) ? (

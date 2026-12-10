@@ -246,6 +246,7 @@ export function DraftReview({ initial, onChange }: { initial: View; onChange?: (
           </p>
           <Button
             size="lg"
+            className="w-full sm:w-auto"
             disabled={!canApprove}
             loading={busy === "approve"}
             onClick={() => run("approve", () => api(`/api/drafts/${draft.id}/approve`, { body: { acknowledgedRules: [...acks] } }))}
@@ -323,14 +324,14 @@ function Recipients({ draft }: { draft: View }) {
           key={`${r.kind}-${r.email}`}
           title={r.resolvedBy === "contact_fuzzy" ? "Matched by a similar name. Check it's the right person." : r.resolvedBy === "typed_by_user" ? "Address you typed" : "From your contacts"}
           className={cn(
-            "flex items-center gap-1.5 rounded-[8px] py-1 pr-2.5 pl-1 text-xs",
+            "flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-[8px] py-1 pr-2.5 pl-1 text-xs",
             r.resolvedBy === "contact_fuzzy" ? "bg-amber-50 shadow-[inset_0_0_0_1px_var(--color-amber-200)]" : "key-paper",
           )}
         >
-          <span className="grid size-6 place-items-center rounded-[6px] bg-ink-900 text-[11px] font-semibold text-white">{r.name.slice(0, 1).toUpperCase()}</span>
+          <span className="grid size-6 shrink-0 place-items-center rounded-[6px] bg-ink-900 text-[11px] font-semibold text-white">{r.name.slice(0, 1).toUpperCase()}</span>
           <span className="text-ink-400">{r.kind}</span>
-          <span className="font-medium text-ink-900">{r.name}</span>
-          <span className="text-ink-500">&lt;{r.email}&gt;</span>
+          <span className="font-medium whitespace-nowrap text-ink-900">{r.name}</span>
+          <span className="break-all text-ink-500">&lt;{r.email}&gt;</span>
           {r.resolvedBy === "contact_fuzzy" ? <UserRoundSearch className="size-3.5 text-amber-600" /> : <UserCheck className="size-3.5 text-emerald-600" />}
         </span>
       ))}

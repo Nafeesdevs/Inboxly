@@ -221,7 +221,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("well inline-flex flex-wrap gap-0.5 rounded-[10px] p-[3px]", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("well inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] p-[3px] [scrollbar-width:none]", className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -232,7 +232,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "rounded-[7px] font-medium transition-[color,box-shadow,background-color] duration-150",
+              "shrink-0 rounded-[7px] font-medium whitespace-nowrap transition-[color,box-shadow,background-color] duration-150",
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]",
               active ? "key-paper text-ink-950" : "text-ink-500 hover:text-ink-900",
             )}

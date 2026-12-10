@@ -238,11 +238,11 @@ export default function GuidePage() {
             <div className="mt-6 overflow-hidden rounded-[16px] bg-white shadow-card">
               {COOKBOOK.map((c, i) => (
                 <Reveal key={i} delay={i * 40} className="grid gap-2 border-b border-ink-100 bg-white p-4 last:border-0 sm:grid-cols-[100px_1fr]">
-                  <span className="self-start rounded-[6px] bg-ink-100 px-2 py-0.5 text-center text-xs font-semibold text-ink-700">{c.lang}</span>
+                  <span className="justify-self-start self-start rounded-[6px] bg-ink-100 px-2 py-0.5 text-center text-xs font-semibold text-ink-700 sm:justify-self-stretch">{c.lang}</span>
                   <div>
                     <p className="text-[15px] font-medium text-ink-900">{c.cmd}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-500">
-                      <ArrowRight className="size-3.5 text-ink-400" /> {c.result}
+                      <ArrowRight className="size-3.5 shrink-0 text-ink-400" /> {c.result}
                     </p>
                   </div>
                 </Reveal>

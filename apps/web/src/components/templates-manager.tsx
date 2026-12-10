@@ -120,8 +120,8 @@ export function TemplatesManager() {
           ) : (
             <ul className="divide-y divide-ink-100">
               {data.templates.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-start gap-4 px-5 py-4">
-                  <div className="min-w-0 flex-1">
+                <li key={t.id} className="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 py-4">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold text-ink-900">{t.name}</p>
                       <Badge tone={t.scheduleKind === "none" ? "gray" : t.enabled ? "violet" : "gray"}>
@@ -129,7 +129,7 @@ export function TemplatesManager() {
                       </Badge>
                       {t.scheduleKind !== "none" && !t.enabled && <Badge tone="amber">Paused</Badge>}
                     </div>
-                    <p className="mt-1 font-mono text-xs text-ink-500">{t.command}</p>
+                    <p className="mt-1 font-mono text-xs break-words text-ink-500">{t.command}</p>
                     <p className="mt-1.5 text-xs text-ink-400">
                       {t.nextRunAt && t.enabled ? `Next draft ${formatDateTime(t.nextRunAt)}. ` : ""}Used {t.runCount} {t.runCount === 1 ? "time" : "times"}
                     </p>

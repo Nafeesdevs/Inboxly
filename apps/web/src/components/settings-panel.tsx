@@ -178,8 +178,8 @@ export function SettingsPanel({ message, user, mailboxes, providers, telegram }:
         <ul className="divide-y divide-ink-100">
           {mailboxes.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-medium text-ink-900">
+              <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+                <p className="flex items-center gap-2 font-medium break-all text-ink-900">
                   {m.provider === "demo" && <FlaskConical className="size-4 text-brand-500" />} {m.address}
                 </p>
                 <p className="text-xs text-ink-500">

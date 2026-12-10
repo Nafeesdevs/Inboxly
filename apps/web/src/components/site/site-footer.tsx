@@ -34,8 +34,8 @@ const COLS = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-ink-200/80 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.5fr_repeat(3,1fr)]">
-        <div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:grid-cols-3 sm:px-8 md:grid-cols-[1.5fr_repeat(3,1fr)] md:gap-12 md:py-16">
+        <div className="col-span-2 sm:col-span-3 md:col-span-1">
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-500">
             Write emails the way you talk, in any language. Inboxly checks every fact and waits for your approval before anything is sent.
